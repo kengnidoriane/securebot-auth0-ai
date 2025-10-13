@@ -1,0 +1,14 @@
+{
+  "name": "securebot-ai-service",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "python -m uvicorn main:app --reload --port 8001",
+    "start": "python -m uvicorn main:app --host 0.0.0.0 --port 8001",
+    "test": "python -m pytest tests/ -v",
+    "lint": "python -m flake8 . && python -m black --check .",
+    "format": "python -m black .",
+    "type-check": "python -m mypy ."
+  },
+  "description": "AI service for SecureBot incident response agent"
+}
