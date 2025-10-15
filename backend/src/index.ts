@@ -8,6 +8,11 @@ import { Server } from 'socket.io';
 import { authMiddleware } from './middleware/auth.js';
 import { errorHandler } from './middleware/errorHandler.js';
 import { logger } from './utils/logger.js';
+import authRoutes from './routes/auth.js';
+import sessionRoutes from './routes/sessions.js';
+import aiRoutes from './routes/ai.js';
+import documentRoutes from './routes/documents.js';
+import incidentRoutes from './routes/incidents.js';
 
 // Load environment variables
 dotenv.config();
@@ -47,8 +52,13 @@ app.get('/health', (req, res) => {
   res.json({ status: 'ok', timestamp: new Date().toISOString() });
 });
 
-// Protected routes will be added here
+// Protected routes
 app.use('/api', authMiddleware);
+app.use('/api/auth', authRoutes);
+app.use('/api/sessions', sessionRoutes);
+app.use('/api/ai', aiRoutes);
+app.use('/api/documents', documentRoutes);
+app.use('/api/incidents', incidentRoutes);
 
 // Error handling middleware
 app.use(errorHandler);
