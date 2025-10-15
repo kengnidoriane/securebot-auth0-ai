@@ -27,6 +27,8 @@ from .session_manager import SessionManager
 from .prompt_templates import PromptTemplateManager
 from .tool_registry import ToolRegistry
 from .token_vault_client import TokenVaultClient
+from .vector_db import VectorDatabaseService
+from .rag_service import RAGService
 
 logger = logging.getLogger(__name__)
 
@@ -78,6 +80,8 @@ class AIAgentService:
         self.prompt_manager = PromptTemplateManager()
         self.tool_registry = ToolRegistry()
         self.token_vault_client = TokenVaultClient()
+        self.vector_db = VectorDatabaseService(self.settings)
+        self.rag_service = RAGService(self.settings, self.vector_db)
         self._initialized = False
         
     async def initialize(self):
@@ -107,6 +111,9 @@ class AIAgentService:
             
             # Initialize token vault client
             await self.token_vault_client.initialize()
+            
+            # Initialize RAG service (vector DB is initialized in constructor)
+            logger.info("RAG service initialized with vector database")
             
             self._initialized = True
             logger.info("AI Agent Service initialized successfully")
@@ -171,40 +178,29 @@ class AIAgentService:
                 limit=self.settings.CONVERSATION_HISTORY_LIMIT
             )
             
-            # Generate AI response
-            start_time = datetime.utcnow()
-            
-            if LANGCHAIN_AVAILABLE and isinstance(self.llm, object) and hasattr(self.llm, 'agenerate'):
+            # Check if message requires knowledge retrieval
+            knowledge_accessed = []
+            if await self._should_use_rag(message, user_role):
                 try:
-                    # Create LangChain messages for conversation
-                    messages = []
-                    
-                    # Add system message with role-aware prompt
-                    messages.append(SystemMessage(content=system_prompt))
-                    
-                    # Add conversation history
-                    for hist_msg in conversation_history[-10:]:  # Last 10 messages for context
-                        if hist_msg["role"] == "user":
-                            messages.append(HumanMessage(content=hist_msg["content"]))
-                        elif hist_msg["role"] == "assistant":
-                            messages.append(AIMessage(content=hist_msg["content"]))
-                    
-                    # Add current user message
-                    messages.append(HumanMessage(content=message))
-                    
-                    # Create callback handler for this interaction
-                    callback_handler = AIAgentCallbackHandler(user_id, session_id)
-                    
-                    # Use LangChain to generate response
-                    response = await self.llm.agenerate([messages], callbacks=[callback_handler])
-                    ai_message = response.generations[0][0].text
-                    
-                except Exception as llm_error:
-                    logger.error(f"LLM generation error: {str(llm_error)}")
-                    ai_message = self._generate_mock_response(message, user_role)
+                    # Use RAG for knowledge-enhanced response
+                    ai_message, knowledge_accessed = await self.rag_service.retrieve_and_generate(
+                        query=message,
+                        user_role=user_role,
+                        user_id=user_id,
+                        session_id=session_id,
+                        context=context
+                    )
+                except Exception as rag_error:
+                    logger.error(f"RAG generation error: {str(rag_error)}")
+                    # Fall back to regular AI response
+                    ai_message = await self._generate_regular_response(
+                        message, user_role, system_prompt, conversation_history
+                    )
             else:
-                # Use mock response when LangChain is not available
-                ai_message = self._generate_mock_response(message, user_role)
+                # Generate regular AI response without RAG
+                ai_message = await self._generate_regular_response(
+                    message, user_role, system_prompt, conversation_history
+                )
             
             response_time = (datetime.utcnow() - start_time).total_seconds()
             
@@ -251,7 +247,7 @@ class AIAgentService:
                 timestamp=datetime.utcnow(),
                 response_time=response_time,
                 tools_used=tools_used,
-                knowledge_accessed=[],  # Will be populated when RAG is implemented
+                knowledge_accessed=knowledge_accessed,
                 suggested_actions=[]
             )
             
@@ -696,6 +692,95 @@ class AIAgentService:
                     enhanced_response += f"\n\n🛡️ IP Reputation: {result.get('ip_address')} is classified as '{reputation}' with risk score {risk_score}/100."
                     
                 elif tool_name == "threat_domain_check" and result:
+                    reputation = result.get("reputation", "unknown")
+                    enhanced_response += f"\n\n🌐 Domain Reputation: {result.get('domain')} is classified as '{reputation}'."
+                    
+                elif tool_name == "ticket_create" and result:
+                    ticket_id = result.get("ticket_id", "unknown")
+                    enhanced_response += f"\n\n🎫 Ticket Created: Incident ticket #{ticket_id} has been created successfully."
+                    
+                elif tool_name == "system_status" and result:
+                    status = result.get("overall_status", "unknown")
+                    enhanced_response += f"\n\n⚡ System Status: Overall system health is '{status}'."
+                    
+        return enhanced_response
+    
+    async def _should_use_rag(self, message: str, user_role: str) -> bool:
+        """
+        Determine if the message requires RAG (knowledge retrieval).
+        
+        Args:
+            message: User's message
+            user_role: User's role
+            
+        Returns:
+            True if RAG should be used
+        """
+        # Keywords that indicate knowledge retrieval is needed
+        rag_keywords = [
+            "what is", "explain", "how to", "procedure", "policy", "guideline",
+            "documentation", "best practice", "compliance", "regulation",
+            "incident response", "playbook", "runbook", "knowledge",
+            "previous incident", "similar case", "historical", "learn from"
+        ]
+        
+        message_lower = message.lower()
+        return any(keyword in message_lower for keyword in rag_keywords)
+    
+    async def _generate_regular_response(
+        self,
+        message: str,
+        user_role: str,
+        system_prompt: str,
+        conversation_history: List[Dict[str, Any]]
+    ) -> str:
+        """
+        Generate regular AI response without RAG.
+        
+        Args:
+            message: User's message
+            user_role: User's role
+            system_prompt: System prompt for the conversation
+            conversation_history: Previous conversation messages
+            
+        Returns:
+            AI generated response
+        """
+        start_time = datetime.utcnow()
+        
+        if LANGCHAIN_AVAILABLE and isinstance(self.llm, object) and hasattr(self.llm, 'agenerate'):
+            try:
+                # Create LangChain messages for conversation
+                messages = []
+                
+                # Add system message with role-aware prompt
+                messages.append(SystemMessage(content=system_prompt))
+                
+                # Add conversation history
+                for hist_msg in conversation_history[-10:]:  # Last 10 messages for context
+                    if hist_msg["role"] == "user":
+                        messages.append(HumanMessage(content=hist_msg["content"]))
+                    elif hist_msg["role"] == "assistant":
+                        messages.append(AIMessage(content=hist_msg["content"]))
+                
+                # Add current user message
+                messages.append(HumanMessage(content=message))
+                
+                # Create callback handler for this interaction
+                callback_handler = AIAgentCallbackHandler("regular_response", "no_session")
+                
+                # Use LangChain to generate response
+                response = await self.llm.agenerate([messages], callbacks=[callback_handler])
+                ai_message = response.generations[0][0].text
+                
+            except Exception as llm_error:
+                logger.error(f"LLM generation error: {str(llm_error)}")
+                ai_message = self._generate_mock_response(message, user_role)
+        else:
+            # Use mock response when LangChain is not available
+            ai_message = self._generate_mock_response(message, user_role)
+            
+        return ai_message      elif tool_name == "threat_domain_check" and result:
                     reputation = result.get("reputation", "unknown")
                     enhanced_response += f"\n\n🌐 Domain Reputation: {result.get('domain')} is classified as '{reputation}'."
                     

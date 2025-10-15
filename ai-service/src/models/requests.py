@@ -2,8 +2,11 @@
 Request models for the AI service API.
 """
 
-from typing import Dict, List, Optional, Any
+from typing import Dict, List, Optional, Any, Literal
 from pydantic import BaseModel, Field
+
+# Type alias for user roles
+UserRole = Literal["security_analyst", "incident_manager", "security_admin"]
 
 
 class ChatRequest(BaseModel):
@@ -76,3 +79,30 @@ class ToolExecutionRequest(BaseModel):
         default=None,
         description="Execution context"
     )
+
+
+class AIAgentRequest(BaseModel):
+    """Request model for AI agent interactions."""
+    
+    user_id: str = Field(..., description="ID of the requesting user")
+    user_role: UserRole = Field(..., description="Role of the requesting user")
+    message: str = Field(..., description="User message to the AI agent")
+    session_id: str = Field(..., description="Conversation session ID")
+    context: Optional[Dict[str, Any]] = Field(
+        default=None,
+        description="Additional context for the request"
+    )
+    
+    class Config:
+        schema_extra = {
+            "example": {
+                "user_id": "user_123",
+                "user_role": "security_analyst",
+                "message": "What are the current security incidents?",
+                "session_id": "session_456",
+                "context": {
+                    "department": "security",
+                    "priority": "high"
+                }
+            }
+        }

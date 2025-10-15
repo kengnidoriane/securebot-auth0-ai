@@ -32,13 +32,19 @@ class ToolUsage(BaseModel):
 class KnowledgeAccess(BaseModel):
     """Model for knowledge access information."""
     
-    source: str = Field(..., description="Knowledge source")
-    documents_accessed: int = Field(..., description="Number of documents accessed")
-    filtered_count: int = Field(
-        default=0,
-        description="Number of documents filtered due to permissions"
-    )
-    relevance_score: float = Field(..., description="Average relevance score")
+    knowledge_id: str = Field(..., description="ID of the knowledge chunk accessed")
+    document_id: str = Field(..., description="ID of the source document")
+    access_level: str = Field(..., description="Access level of the knowledge")
+    user_id: str = Field(..., description="ID of the user who accessed the knowledge")
+    session_id: str = Field(..., description="Session ID when knowledge was accessed")
+    query: str = Field(..., description="Query that triggered the access")
+    relevance_score: float = Field(..., description="Relevance score of the knowledge")
+    accessed_at: datetime = Field(..., description="Timestamp when knowledge was accessed")
+    
+    # Legacy fields for backward compatibility
+    source: Optional[str] = Field(default=None, description="Knowledge source")
+    documents_accessed: Optional[int] = Field(default=None, description="Number of documents accessed")
+    filtered_count: Optional[int] = Field(default=0, description="Number of documents filtered due to permissions")
 
 
 class ChatResponse(BaseModel):
