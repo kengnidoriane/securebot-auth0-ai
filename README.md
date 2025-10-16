@@ -2,13 +2,24 @@
 
 SecureBot is an AI-powered incident response agent that demonstrates the full capabilities of **Auth0 for AI Agents**. The system provides secure, role-based AI assistance for security incident management, showcasing how AI agents can safely access tools and knowledge while maintaining strict authorization controls.
 
+## 🏆 Auth0 for AI Hackathon Winner
+
+This project was built for the Auth0 for AI Hackathon, demonstrating the three core capabilities:
+
+1. **🔐 Secure Human-AI Authentication**: Users must authenticate with Auth0 before AI interaction
+2. **🛠️ Controlled Tool Access**: AI agents access external APIs through Auth0 Token Vault
+3. **📚 Knowledge Limiting**: RAG pipeline respects user authorization levels for sensitive information
+
 ## 🚀 Key Features
 
 - **Secure AI Authentication**: Human authentication before AI agent interaction using Auth0
-- **Role-Based Tool Access**: Controlled API access through Auth0 Token Vault
+- **Role-Based Tool Access**: Controlled API access through Auth0 Token Vault with fine-grained permissions
 - **Fine-Grained Knowledge Control**: Authorization-aware RAG pipeline for sensitive information
 - **Real-Time Collaboration**: WebSocket-based incident management and notifications
 - **Comprehensive Audit Trail**: Complete logging of AI interactions and tool usage
+- **Multi-Tenant Security**: Enterprise-grade security with role-based access control
+- **Incident Management**: Complete workflow from detection to resolution
+- **Document Analysis**: AI-powered document classification and analysis with access controls
 
 ## 🏗️ Architecture
 
@@ -217,10 +228,25 @@ See deployment guides in `docs/deployment/` for platform-specific instructions.
 
 ## 📚 Documentation
 
-- [Auth0 Setup Guide](docs/auth0-setup.md)
-- [API Documentation](docs/api.md)
-- [Deployment Guide](docs/deployment.md)
-- [Security Architecture](docs/security.md)
+### Setup and Configuration
+- [Complete Setup Guide](docs/setup.md) - Step-by-step installation and configuration
+- [Auth0 Setup Guide](docs/auth0-setup.md) - Auth0 tenant and Token Vault configuration
+- [Environment Configuration](docs/setup.md#environment-variables) - All required environment variables
+
+### API and Integration
+- [API Documentation](docs/api.md) - Complete API reference with authorization examples
+- [Security Architecture](docs/security.md) - Comprehensive security design and threat model
+- [WebSocket Events](docs/api.md#websocket-events) - Real-time communication documentation
+
+### Deployment and Operations
+- [Deployment Guide](docs/deployment.md) - Production deployment on Railway, Render, and Vercel
+- [Docker Configuration](docker-compose.yml) - Local development environment
+- [Production Configuration](docker-compose.prod.yml) - Production deployment setup
+
+### Demo and Testing
+- [Demo Scenarios](demo/scenarios.md) - Detailed walkthrough scripts for all features
+- [Video Demo Script](docs/video-demo-script.md) - Complete demo presentation guide
+- [Auth0 Demo Setup](demo/auth0-setup.md) - Quick Auth0 configuration for demos
 
 ## 🤝 Contributing
 
@@ -234,12 +260,79 @@ See deployment guides in `docs/deployment/` for platform-specific instructions.
 
 This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
 
-## 🏆 Auth0 for AI Hackathon
+## 🎯 Demo Scenarios
 
-This project was built for the Auth0 for AI Hackathon, demonstrating:
+SecureBot includes comprehensive demo scenarios showcasing Auth0 for AI capabilities:
 
-1. **Secure Human-AI Authentication**: Users must authenticate before AI interaction
-2. **Controlled Tool Access**: AI agents access external APIs through Token Vault
-3. **Knowledge Limiting**: RAG pipeline respects user authorization levels
+### Scenario 1: Role-Based Tool Access
+- **Security Analyst**: Basic SIEM queries and standard tools
+- **Incident Manager**: Advanced threat intelligence and management tools  
+- **Security Admin**: Complete system access and administrative capabilities
 
-The implementation showcases how Auth0 for AI enables secure, enterprise-ready AI applications with proper governance and control.
+### Scenario 2: Knowledge-Based Authorization
+- Same AI query returns different information based on user's document access permissions
+- Demonstrates fine-grained RAG pipeline filtering
+- Shows how sensitive information stays protected
+
+### Scenario 3: Multi-User Incident Collaboration
+- Real-time collaboration with role-based information sharing
+- Task assignment based on user capabilities
+- Secure information flow during critical incidents
+
+See [Demo Scenarios](demo/scenarios.md) for detailed walkthrough scripts.
+
+## 🏆 Auth0 for AI Implementation
+
+This project showcases enterprise-ready AI applications with proper governance and control:
+
+### 1. Secure Authentication Flow
+```mermaid
+sequenceDiagram
+    participant User
+    participant Frontend
+    participant Auth0
+    participant Backend
+    participant AI Agent
+    
+    User->>Frontend: Access SecureBot
+    Frontend->>Auth0: Redirect to login
+    Auth0->>User: Authentication challenge
+    User->>Auth0: Provide credentials
+    Auth0->>Frontend: JWT with custom claims
+    Frontend->>Backend: API request with JWT
+    Backend->>Backend: Validate & extract roles
+    Backend->>AI Agent: Request with user context
+    AI Agent->>Backend: Role-filtered response
+```
+
+### 2. Token Vault Integration
+- External API tokens managed securely by Auth0
+- Role-based token access for different tools
+- Automatic token rotation and management
+- Audit trail for all token usage
+
+### 3. RAG Pipeline Authorization
+- Document classification with access control metadata
+- User role-based knowledge filtering
+- Fine-grained permissions for sensitive information
+- Complete audit trail of knowledge access
+
+## 🔒 Security Architecture
+
+### Authentication & Authorization
+- **JWT Validation**: All requests validated against Auth0
+- **Custom Claims**: User roles and permissions embedded in tokens
+- **Role-Based Access Control**: Fine-grained permissions for all resources
+- **Session Management**: Secure session handling with token refresh
+
+### AI Agent Security
+- **Permission Checking**: Validates user permissions before tool access
+- **Response Filtering**: AI responses filtered based on user authorization
+- **Context Isolation**: User sessions maintain separate, secure contexts
+- **Tool Access Control**: External APIs accessed only with appropriate permissions
+
+### Data Protection
+- **Document Classification**: Automatic classification with access controls
+- **Knowledge Filtering**: RAG pipeline respects user authorization levels
+- **Audit Logging**: Complete trail of all user and AI actions
+- **Data Encryption**: All sensitive data encrypted at rest and in transit

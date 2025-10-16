@@ -1,20 +1,138 @@
 # Project Structure
 
-This document outlines the structure of the SecureBot monorepo and explains the purpose of each directory and key files.
+This document outlines the comprehensive structure of the SecureBot project and explains the purpose of each component in demonstrating Auth0 for AI capabilities.
 
-## Root Directory
+## Overview
+
+SecureBot is organized as a monorepo with three main services showcasing Auth0 for AI integration:
+- **Frontend**: React application with Auth0 authentication and role-based UI
+- **Backend**: Express.js API server with JWT validation and Token Vault integration
+- **AI Service**: FastAPI service with LangChain and authorization-aware RAG pipeline
+
+## Complete Directory Structure
 
 ```
 securebot-incident-response/
-├── frontend/                 # React frontend application
-├── backend/                  # Express.js API server
+├── .kiro/                   # Kiro IDE specifications
+│   └── specs/
+│       └── securebot-incident-response/
+│           ├── requirements.md    # Feature requirements
+│           ├── design.md         # System design
+│           └── tasks.md          # Implementation tasks
+│
+├── frontend/                # React frontend application
+│   ├── src/
+│   │   ├── components/      # React components
+│   │   │   ├── auth/       # Authentication components
+│   │   │   ├── chat/       # AI chat interface
+│   │   │   ├── incidents/  # Incident management UI
+│   │   │   ├── documents/  # Document management UI
+│   │   │   ├── audit/      # Audit and compliance UI
+│   │   │   ├── notifications/ # Real-time notifications
+│   │   │   ├── layout/     # Layout components
+│   │   │   └── common/     # Shared components
+│   │   ├── pages/          # Page components
+│   │   ├── services/       # API and service clients
+│   │   ├── contexts/       # React contexts (Auth, Chat)
+│   │   ├── types/          # TypeScript type definitions
+│   │   └── config/         # Configuration files
+│   ├── public/             # Static assets
+│   ├── Dockerfile          # Production container
+│   ├── nginx.conf          # Production web server config
+│   └── package.json        # Frontend dependencies
+│
+├── backend/                 # Express.js backend API
+│   ├── src/
+│   │   ├── routes/         # API route handlers
+│   │   │   ├── auth.ts     # Authentication endpoints
+│   │   │   ├── ai.ts       # AI agent endpoints
+│   │   │   ├── incidents.ts # Incident management
+│   │   │   ├── documents.ts # Document management
+│   │   │   ├── audit.ts    # Audit endpoints
+│   │   │   └── notifications.ts # Notification endpoints
+│   │   ├── middleware/     # Express middleware
+│   │   │   ├── auth.ts     # JWT validation
+│   │   │   ├── auditMiddleware.ts # Audit logging
+│   │   │   └── errorHandler.ts # Error handling
+│   │   ├── services/       # Business logic services
+│   │   │   ├── auth0Service.ts # Auth0 integration
+│   │   │   ├── authorizationService.ts # RBAC logic
+│   │   │   ├── tokenVaultService.ts # Token Vault client
+│   │   │   ├── auditService.ts # Audit logging
+│   │   │   ├── notificationService.ts # Notifications
+│   │   │   ├── sessionService.ts # Session management
+│   │   │   └── websocketService.ts # Real-time features
+│   │   ├── models/         # Data models
+│   │   ├── repositories/   # Data access layer
+│   │   │   ├── base/       # Base repository pattern
+│   │   │   ├── UserRepository.ts
+│   │   │   ├── IncidentRepository.ts
+│   │   │   ├── DocumentRepository.ts
+│   │   │   └── AuditLogRepository.ts
+│   │   ├── tests/          # Comprehensive test suite
+│   │   │   ├── security/   # Security tests
+│   │   │   └── e2e/        # End-to-end tests
+│   │   └── utils/          # Utility functions
+│   ├── prisma/             # Database schema and migrations
+│   ├── Dockerfile          # Production container
+│   ├── Dockerfile.dev      # Development container
+│   └── package.json        # Backend dependencies
+│
 ├── ai-service/              # FastAPI AI agent service
-├── docs/                    # Project documentation
-├── .env.example             # Environment variables template
-├── .gitignore              # Git ignore rules
-├── docker-compose.yml      # Development environment setup
-├── package.json            # Monorepo configuration
-└── README.md               # Project overview and setup
+│   ├── src/
+│   │   ├── services/       # AI and ML services
+│   │   │   ├── ai_agent.py # Main AI agent logic
+│   │   │   ├── rag_service.py # RAG pipeline with auth
+│   │   │   ├── vector_db.py # Vector database client
+│   │   │   ├── tool_registry.py # External tool management
+│   │   │   ├── token_vault_client.py # Auth0 Token Vault
+│   │   │   ├── session_manager.py # Session management
+│   │   │   └── prompt_templates.py # AI prompts
+│   │   ├── models/         # Request/response models
+│   │   ├── core/           # Core configuration
+│   │   ├── middleware/     # FastAPI middleware
+│   │   └── tests/          # AI service tests
+│   ├── requirements.txt    # Python dependencies
+│   ├── requirements-basic.txt # Minimal dependencies
+│   ├── requirements-simple.txt # Core dependencies
+│   ├── Dockerfile          # Production container
+│   ├── main.py            # FastAPI application entry point
+│   └── validate_*.py      # Validation scripts
+│
+├── docs/                   # Comprehensive documentation
+│   ├── api.md             # Complete API documentation
+│   ├── setup.md           # Detailed setup instructions
+│   ├── auth0-setup.md     # Auth0 configuration guide
+│   ├── deployment.md      # Production deployment guide
+│   ├── security.md        # Security architecture
+│   ├── project-structure.md # This file
+│   ├── video-demo-script.md # Demo presentation script
+│   └── postman/           # API testing collection
+│       └── SecureBot_API.json
+│
+├── demo/                   # Demo configuration and scenarios
+│   ├── scenarios.md       # Detailed demo scenarios
+│   └── auth0-setup.md     # Quick Auth0 demo setup
+│
+├── scripts/                # Utility and deployment scripts
+│   ├── setup-demo.sh      # Demo environment setup
+│   ├── reset-demo.sh      # Reset demo data
+│   ├── seed-demo-data.js  # Seed demo data
+│   ├── create-demo-users.js # Create demo users
+│   ├── deploy-production.sh # Production deployment
+│   ├── backup-production.sh # Backup script
+│   └── update-production.sh # Update script
+│
+├── deploy/                 # Deployment configurations
+│   ├── railway.json       # Railway deployment config
+│   └── render.yaml        # Render deployment config
+│
+├── docker-compose.yml      # Development environment
+├── docker-compose.prod.yml # Production environment
+├── .env.example           # Environment template
+├── .env.production        # Production environment template
+├── package.json           # Monorepo configuration
+└── README.md              # Project overview and quick start
 ```
 
 ## Frontend (`/frontend`)
