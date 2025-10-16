@@ -2,6 +2,8 @@ import { Router, Request, Response } from 'express';
 import axios from 'axios';
 import { sessionService } from '../services/sessionService.js';
 import { authorizationService } from '../services/authorizationService.js';
+import { auditService } from '../services/auditService.js';
+import { AuditAction, AuditResource } from '../models/AuditLog.js';
 import { logger } from '../utils/logger.js';
 
 const router = Router();
@@ -98,6 +100,37 @@ router.post('/chat', async (req: Request, res: Response) => {
     }
 
     logger.info(`Chat response generated for user ${req.user.email} in session ${sessionId}`);
+
+    // Log AI interaction for audit
+    try {
+      await auditService.logAIInteraction({
+        userId: req.user.sub,
+        sessionId,
+        query: message,
+        response: response.message,
+        toolsUsed: response.tools_used?.map((tool: any) => tool.tool_name) || [],
+        knowledgeAccessed: response.knowledge_accessed || [],
+        responseTime: response.response_time || 0
+      });
+
+      // Also log the AI chat action
+      await auditService.logAction(
+        req.user.sub,
+        AuditAction.AI_CHAT,
+        AuditResource.AI_AGENT,
+        req,
+        true,
+        {
+          sessionId,
+          toolsUsed: response.tools_used?.length || 0,
+          knowledgeAccessed: response.knowledge_accessed?.length || 0,
+          responseTime: response.response_time
+        }
+      );
+    } catch (auditError) {
+      logger.error('Failed to log AI interaction audit:', auditError);
+      // Don't fail the request if audit logging fails
+    }
 
     res.json({
       success: true,

@@ -15,6 +15,7 @@ import aiRoutes from './routes/ai.js';
 import documentRoutes from './routes/documents.js';
 import incidentRoutes from './routes/incidents.js';
 import notificationRoutes from './routes/notifications.js';
+import auditRoutes from './routes/audit.js';
 
 // Load environment variables
 dotenv.config();
@@ -62,6 +63,7 @@ app.use('/api/ai', aiRoutes);
 app.use('/api/documents', documentRoutes);
 app.use('/api/incidents', incidentRoutes);
 app.use('/api/notifications', notificationRoutes);
+app.use('/api/audit', auditRoutes);
 
 // Error handling middleware
 app.use(errorHandler);

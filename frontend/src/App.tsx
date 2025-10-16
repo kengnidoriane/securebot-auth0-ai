@@ -12,11 +12,11 @@ import { DashboardPage } from './pages/DashboardPage';
 import { ChatPage } from './pages/ChatPage';
 import { DocumentsPage } from './pages/DocumentsPage';
 import { IncidentsPage } from './pages/IncidentsPage';
+import { AuditPage } from './pages/AuditPage';
 import { UnauthorizedPage } from './pages/UnauthorizedPage';
 
 // Placeholder components for routes that will be implemented in later tasks
 const AnalyticsPage = () => <div className="p-6">Analytics dashboard coming soon...</div>;
-const AuditPage = () => <div className="p-6">Audit logs coming soon...</div>;
 const SettingsPage = () => <div className="p-6">Settings coming soon...</div>;
 
 function App() {

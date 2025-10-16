@@ -1,6 +1,8 @@
 import { Router, Request, Response } from 'express';
 import { RepositoryFactory } from '../repositories/RepositoryFactory.js';
 import { authorizationService } from '../services/authorizationService.js';
+import { auditMiddleware, createResourceAuditMiddleware } from '../middleware/auditMiddleware.js';
+import { AuditAction, AuditResource } from '../models/AuditLog.js';
 import { logger } from '../utils/logger.js';
 import axios from 'axios';
 
@@ -12,12 +14,15 @@ const AI_SERVICE_URL = process.env.AI_SERVICE_URL || 'http://localhost:8000';
 // Get incident repository
 const incidentRepository = RepositoryFactory.getInstance().getIncidentRepository();
 
+// Create incident-specific audit middleware
+const incidentAudit = createResourceAuditMiddleware(AuditResource.INCIDENT);
+
 /**
  * GET /api/incidents
  * Get incidents with role-based access control
  * Requirements: 7.1, 7.2, 7.3, 8.1, 8.2, 8.3, 8.4
  */
-router.get('/', async (req: Request, res: Response) => {
+router.get('/', incidentAudit.read, async (req: Request, res: Response) => {
   try {
     if (!req.user) {
       return res.status(401).json({
@@ -95,7 +100,7 @@ router.get('/', async (req: Request, res: Response) => {
  * Get specific incident with authorization check
  * Requirements: 7.1, 7.2, 7.3, 8.1, 8.2, 8.3, 8.4
  */
-router.get('/:id', async (req: Request, res: Response) => {
+router.get('/:id', incidentAudit.read, async (req: Request, res: Response) => {
   try {
     if (!req.user) {
       return res.status(401).json({
@@ -151,7 +156,7 @@ router.get('/:id', async (req: Request, res: Response) => {
  * Create new incident with role-based access control
  * Requirements: 7.1, 7.2, 7.3, 8.1, 8.2, 8.3, 8.4
  */
-router.post('/', async (req: Request, res: Response) => {
+router.post('/', incidentAudit.create, async (req: Request, res: Response) => {
   try {
     if (!req.user) {
       return res.status(401).json({
@@ -237,7 +242,7 @@ router.post('/', async (req: Request, res: Response) => {
  * Update incident with authorization check
  * Requirements: 7.1, 7.2, 7.3, 8.1, 8.2, 8.3, 8.4
  */
-router.put('/:id', async (req: Request, res: Response) => {
+router.put('/:id', incidentAudit.update, async (req: Request, res: Response) => {
   try {
     if (!req.user) {
       return res.status(401).json({
@@ -323,7 +328,7 @@ router.put('/:id', async (req: Request, res: Response) => {
  * Delete incident with authorization check
  * Requirements: 7.1, 7.2, 7.3, 8.1, 8.2, 8.3, 8.4
  */
-router.delete('/:id', async (req: Request, res: Response) => {
+router.delete('/:id', incidentAudit.delete, async (req: Request, res: Response) => {
   try {
     if (!req.user) {
       return res.status(401).json({

@@ -1,6 +1,7 @@
 import { UserRepository } from './UserRepository.js';
 import { IncidentRepository } from './IncidentRepository.js';
 import { DocumentRepository } from './DocumentRepository.js';
+import { AuditLogRepository } from './AuditLogRepository.js';
 import { logger } from '../utils/logger.js';
 
 /**
@@ -12,11 +13,13 @@ export class RepositoryFactory {
   private userRepository: UserRepository;
   private incidentRepository: IncidentRepository;
   private documentRepository: DocumentRepository;
+  private auditLogRepository: AuditLogRepository;
 
   private constructor() {
     this.userRepository = new UserRepository();
     this.incidentRepository = new IncidentRepository();
     this.documentRepository = new DocumentRepository();
+    this.auditLogRepository = new AuditLogRepository();
     
     logger.info('Repository factory initialized');
   }
@@ -40,6 +43,10 @@ export class RepositoryFactory {
     return this.documentRepository;
   }
 
+  public getAuditLogRepository(): AuditLogRepository {
+    return this.auditLogRepository;
+  }
+
   /**
    * Reinitialize all repositories (useful for testing)
    */
@@ -47,6 +54,7 @@ export class RepositoryFactory {
     this.userRepository = new UserRepository();
     this.incidentRepository = new IncidentRepository();
     this.documentRepository = new DocumentRepository();
+    this.auditLogRepository = new AuditLogRepository();
     
     logger.info('Repository factory reinitialized');
   }

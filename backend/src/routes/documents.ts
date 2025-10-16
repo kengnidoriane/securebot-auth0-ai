@@ -3,6 +3,8 @@ import multer from 'multer';
 import { DocumentRepository } from '../repositories/DocumentRepository.js';
 import { RepositoryFactory } from '../repositories/RepositoryFactory.js';
 import { authorizationService } from '../services/authorizationService.js';
+import { auditMiddleware, createResourceAuditMiddleware } from '../middleware/auditMiddleware.js';
+import { AuditAction, AuditResource } from '../models/AuditLog.js';
 import { logger } from '../utils/logger.js';
 import axios from 'axios';
 import { v4 as uuidv4 } from 'uuid';
@@ -49,12 +51,15 @@ const AI_SERVICE_URL = process.env.AI_SERVICE_URL || 'http://localhost:8000';
 // Get document repository
 const documentRepository = RepositoryFactory.getInstance().getDocumentRepository();
 
+// Create document-specific audit middleware
+const documentAudit = createResourceAuditMiddleware(AuditResource.DOCUMENT);
+
 /**
  * POST /api/documents/upload
  * Upload documents with automatic classification
  * Requirements: 5.1, 5.2, 5.3, 5.4
  */
-router.post('/upload', upload.array('documents', 10), async (req: Request, res: Response) => {
+router.post('/upload', upload.array('documents', 10), documentAudit.create, async (req: Request, res: Response) => {
   try {
     if (!req.user) {
       return res.status(401).json({
@@ -157,7 +162,7 @@ router.post('/upload', upload.array('documents', 10), async (req: Request, res: 
  * Get documents with authorization checks and filtering
  * Requirements: 5.1, 5.2, 5.3, 5.4
  */
-router.get('/', async (req: Request, res: Response) => {
+router.get('/', documentAudit.read, async (req: Request, res: Response) => {
   try {
     if (!req.user) {
       return res.status(401).json({
@@ -236,7 +241,7 @@ router.get('/', async (req: Request, res: Response) => {
  * Get specific document with authorization check
  * Requirements: 5.1, 5.2, 5.3, 5.4
  */
-router.get('/:id', async (req: Request, res: Response) => {
+router.get('/:id', documentAudit.read, async (req: Request, res: Response) => {
   try {
     if (!req.user) {
       return res.status(401).json({
@@ -292,7 +297,7 @@ router.get('/:id', async (req: Request, res: Response) => {
  * Download document content with authorization check
  * Requirements: 5.1, 5.2, 5.3, 5.4
  */
-router.get('/:id/download', async (req: Request, res: Response) => {
+router.get('/:id/download', auditMiddleware(AuditAction.DOCUMENT_DOWNLOAD, AuditResource.DOCUMENT), async (req: Request, res: Response) => {
   try {
     if (!req.user) {
       return res.status(401).json({
@@ -417,7 +422,7 @@ router.put('/:id', async (req: Request, res: Response) => {
  * Delete document with authorization check
  * Requirements: 5.1, 5.2, 5.3, 5.4
  */
-router.delete('/:id', async (req: Request, res: Response) => {
+router.delete('/:id', documentAudit.delete, async (req: Request, res: Response) => {
   try {
     if (!req.user) {
       return res.status(401).json({
