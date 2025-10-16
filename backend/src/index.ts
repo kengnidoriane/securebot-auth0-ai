@@ -8,11 +8,13 @@ import { Server } from 'socket.io';
 import { authMiddleware } from './middleware/auth.js';
 import { errorHandler } from './middleware/errorHandler.js';
 import { logger } from './utils/logger.js';
+import { WebSocketService } from './services/websocketService.js';
 import authRoutes from './routes/auth.js';
 import sessionRoutes from './routes/sessions.js';
 import aiRoutes from './routes/ai.js';
 import documentRoutes from './routes/documents.js';
 import incidentRoutes from './routes/incidents.js';
+import notificationRoutes from './routes/notifications.js';
 
 // Load environment variables
 dotenv.config();
@@ -59,21 +61,16 @@ app.use('/api/sessions', sessionRoutes);
 app.use('/api/ai', aiRoutes);
 app.use('/api/documents', documentRoutes);
 app.use('/api/incidents', incidentRoutes);
+app.use('/api/notifications', notificationRoutes);
 
 // Error handling middleware
 app.use(errorHandler);
 
-// Socket.IO connection handling
-io.on('connection', (socket) => {
-  logger.info(`Client connected: ${socket.id}`);
-  
-  socket.on('disconnect', () => {
-    logger.info(`Client disconnected: ${socket.id}`);
-  });
-});
+// Initialize WebSocket service
+const websocketService = new WebSocketService(io);
 
 server.listen(PORT, () => {
   logger.info(`SecureBot backend server running on port ${PORT}`);
 });
 
-export { app, io };
+export { app, io, websocketService };

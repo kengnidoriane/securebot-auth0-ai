@@ -1,11 +1,13 @@
+import React, { useContext, createContext, useEffect, useState, ReactNode } from 'react';
 import { io, Socket } from 'socket.io-client';
 import { ChatMessage, TypingIndicator } from '../types/chat';
+import { useAuth } from '../contexts/AuthContext';
 
 class WebSocketService {
   private socket: Socket | null = null;
   connect(token: string) {
     
-    this.socket = io(import.meta.env.VITE_WS_URL || 'http://localhost:5000', {
+    this.socket = io(import.meta.env.VITE_WS_URL || 'http://localhost:3001', {
       auth: {
         token: token,
       },
@@ -103,22 +105,54 @@ class WebSocketService {
   }
 
   // Generic room management for incidents
-  joinIncidentRoom(roomId: string) {
+  joinIncidentRoom(incidentId: string) {
     if (this.socket) {
-      this.socket.emit('join_room', roomId);
+      this.socket.emit('join_incident', incidentId);
     }
   }
 
-  leaveIncidentRoom(roomId: string) {
+  leaveIncidentRoom(incidentId: string) {
     if (this.socket) {
-      this.socket.emit('leave_room', roomId);
+      this.socket.emit('leave_incident', incidentId);
+    }
+  }
+
+  // Connection events
+  onConnected(callback: (data: any) => void) {
+    if (this.socket) {
+      this.socket.on('connected', callback);
+    }
+  }
+
+  onJoinedIncident(callback: (data: { incidentId: string }) => void) {
+    if (this.socket) {
+      this.socket.on('joined_incident', callback);
+    }
+  }
+
+  onLeftIncident(callback: (data: { incidentId: string }) => void) {
+    if (this.socket) {
+      this.socket.on('left_incident', callback);
+    }
+  }
+
+  // Chat message events for incidents
+  sendChatMessage(message: string, incidentId: string) {
+    if (this.socket) {
+      this.socket.emit('chat_message', { message, incidentId });
+    }
+  }
+
+  onChatMessage(callback: (data: any) => void) {
+    if (this.socket) {
+      this.socket.on('chat_message', callback);
     }
   }
 
   // Incident event listeners
   onIncidentUpdate(callback: (incident: any) => void) {
     if (this.socket) {
-      this.socket.on('incident:updated', callback);
+      this.socket.on('incident_updated', callback);
     }
   }
 
@@ -146,10 +180,17 @@ class WebSocketService {
     }
   }
 
+  // Critical alerts
+  onCriticalAlert(callback: (alert: any) => void) {
+    if (this.socket) {
+      this.socket.on('critical_alert', callback);
+    }
+  }
+
   // Remove event listeners
   offIncidentUpdate(callback?: (incident: any) => void) {
     if (this.socket) {
-      this.socket.off('incident:updated', callback);
+      this.socket.off('incident_updated', callback);
     }
   }
 
@@ -176,6 +217,92 @@ class WebSocketService {
       this.socket.off('incident:comment:created', callback);
     }
   }
+
+  offCriticalAlert(callback?: (alert: any) => void) {
+    if (this.socket) {
+      this.socket.off('critical_alert', callback);
+    }
+  }
 }
 
 export const websocketService = new WebSocketService();
+
+// WebSocket Context
+interface WebSocketContextType {
+  socket: Socket | null;
+  isConnected: boolean;
+  connect: (token: string) => void;
+  disconnect: () => void;
+}
+
+const WebSocketContext = createContext<WebSocketContextType | undefined>(undefined);
+
+// WebSocket Provider Component
+interface WebSocketProviderProps {
+  children: ReactNode;
+}
+
+export const WebSocketProvider = ({ children }: WebSocketProviderProps) => {
+  const [socket, setSocket] = useState<Socket | null>(null);
+  const [isConnected, setIsConnected] = useState(false);
+  const { getAccessTokenSilently, isAuthenticated } = useAuth();
+
+  const connect = async (token?: string) => {
+    try {
+      const accessToken = token || await getAccessTokenSilently();
+      const newSocket = websocketService.connect(accessToken);
+      
+      newSocket.on('connect', () => {
+        setIsConnected(true);
+      });
+
+      newSocket.on('disconnect', () => {
+        setIsConnected(false);
+      });
+
+      setSocket(newSocket);
+    } catch (error) {
+      console.error('Failed to connect to WebSocket:', error);
+    }
+  };
+
+  const disconnect = () => {
+    websocketService.disconnect();
+    setSocket(null);
+    setIsConnected(false);
+  };
+
+  useEffect(() => {
+    if (isAuthenticated) {
+      connect();
+    } else {
+      disconnect();
+    }
+
+    return () => {
+      disconnect();
+    };
+  }, [isAuthenticated]);
+
+  const value: WebSocketContextType = {
+    socket,
+    isConnected,
+    connect,
+    disconnect,
+  };
+
+  return React.createElement(
+    WebSocketContext.Provider,
+    { value },
+    children
+  );
+};
+
+// WebSocket Hook
+export const useWebSocket = (): WebSocketContextType => {
+  const context = useContext(WebSocketContext);
+  if (context === undefined) {
+    throw new Error('useWebSocket must be used within a WebSocketProvider');
+  }
+  return context;
+};

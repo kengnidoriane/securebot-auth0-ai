@@ -2,6 +2,7 @@ import React, { createContext, useContext, useEffect, useState } from 'react';
 import { useAuth0 } from '@auth0/auth0-react';
 import { User, AuthContextType } from '../types/auth';
 import { apiClient } from '../services/api';
+import { websocketService } from '../services/websocket';
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
@@ -41,10 +42,21 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
           
           if (response.data.success) {
             setUser(response.data.data);
+            
+            // Initialize WebSocket connection with JWT token
+            websocketService.connect(token);
+            
+            // Set up connection event handlers
+            websocketService.onConnected((data) => {
+              console.log('WebSocket connected:', data);
+            });
           }
         } catch (error) {
           console.error('Failed to fetch user profile:', error);
         }
+      } else {
+        // Disconnect WebSocket when user is not authenticated
+        websocketService.disconnect();
       }
       setIsLoading(false);
     };
@@ -56,6 +68,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
 
   const logout = () => {
     setUser(null);
+    websocketService.disconnect();
     auth0Logout({ 
       logoutParams: { 
         returnTo: window.location.origin 

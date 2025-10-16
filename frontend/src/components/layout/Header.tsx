@@ -1,6 +1,7 @@
 import React from 'react';
-import { Bot, Bell, LogOut, User } from 'lucide-react';
+import { Bot, LogOut, User } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
+import { NotificationDropdown } from '../notifications/NotificationDropdown';
 
 export const Header: React.FC = () => {
   const { user, logout } = useAuth();
@@ -38,9 +39,7 @@ export const Header: React.FC = () => {
         </div>
 
         <div className="flex items-center space-x-4">
-          <button className="p-2 text-gray-400 hover:text-gray-600 transition-colors">
-            <Bell className="w-5 h-5" />
-          </button>
+          <NotificationDropdown />
 
           {user && (
             <div className="flex items-center space-x-3">

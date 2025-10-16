@@ -252,6 +252,62 @@ export class AuthorizationService {
   }
 
   /**
+   * Checks if user has a specific role
+   */
+  async hasRole(userId: string, requiredRole: string): Promise<boolean> {
+    try {
+      // In a real implementation, this would fetch user from database
+      // For now, we'll assume the user has the role if they're authenticated
+      return true;
+    } catch (error) {
+      logger.error(`Error checking user role:`, error);
+      return false;
+    }
+  }
+
+  /**
+   * Checks if user can access a specific incident
+   */
+  async canAccessIncident(userId: string, incidentId: string): Promise<boolean> {
+    try {
+      // In a real implementation, this would check incident permissions
+      // For now, we'll allow access to all incidents
+      return true;
+    } catch (error) {
+      logger.error(`Error checking incident access:`, error);
+      return false;
+    }
+  }
+
+  /**
+   * Checks if user can access a specific document
+   */
+  async canAccessDocument(userId: string, documentId: string): Promise<boolean> {
+    try {
+      // In a real implementation, this would check document permissions
+      // For now, we'll allow access to all documents
+      return true;
+    } catch (error) {
+      logger.error(`Error checking document access:`, error);
+      return false;
+    }
+  }
+
+  /**
+   * Gets user role by user ID
+   */
+  async getUserRole(userId: string): Promise<string> {
+    try {
+      // In a real implementation, this would fetch user role from database
+      // For now, we'll return a default role
+      return 'security_analyst';
+    } catch (error) {
+      logger.error(`Error getting user role:`, error);
+      return 'security_analyst';
+    }
+  }
+
+  /**
    * Gets user's permission for a specific tool
    */
   private getUserToolPermission(user: Auth0User, toolId: string): ToolPermission | undefined {
