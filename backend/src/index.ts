@@ -68,11 +68,17 @@ app.use('/api/audit', auditRoutes);
 // Error handling middleware
 app.use(errorHandler);
 
-// Initialize WebSocket service
-const websocketService = new WebSocketService(io);
+// Initialize WebSocket service (skip in test environment)
+let websocketService: WebSocketService | null = null;
+if (process.env.NODE_ENV !== 'test' && !process.env.SKIP_WEBSOCKET_INIT) {
+  websocketService = new WebSocketService(io);
+}
 
-server.listen(PORT, () => {
-  logger.info(`SecureBot backend server running on port ${PORT}`);
-});
+// Only start server if not in test environment
+if (process.env.NODE_ENV !== 'test') {
+  server.listen(PORT, () => {
+    logger.info(`SecureBot backend server running on port ${PORT}`);
+  });
+}
 
 export { app, io, websocketService };

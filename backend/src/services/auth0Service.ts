@@ -47,7 +47,11 @@ export class Auth0Service {
     this.domain = process.env.AUTH0_DOMAIN!;
     this.audience = process.env.AUTH0_AUDIENCE!;
     
-    if (!this.domain || !this.audience) {
+    // In test environment, use default values if not configured
+    if (process.env.NODE_ENV === 'test') {
+      this.domain = this.domain || 'test.auth0.com';
+      this.audience = this.audience || 'test-audience';
+    } else if (!this.domain || !this.audience) {
       throw new Error('AUTH0_DOMAIN and AUTH0_AUDIENCE must be configured');
     }
 

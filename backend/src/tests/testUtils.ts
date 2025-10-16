@@ -1,4 +1,5 @@
 import { vi } from 'vitest';
+import jwt from 'jsonwebtoken';
 import { AuthorizationContext } from '../repositories/base/BaseRepository.js';
 import { UserRole } from '../services/auth0Service.js';
 
@@ -117,8 +118,27 @@ export const createMockDocument = (overrides: any = {}) => ({
   ...overrides
 });
 
+// JWT token generation for testing
+export const generateMockJWT = (payload: any): string => {
+  const secret = process.env.JWT_SECRET || 'test-secret';
+  return jwt.sign(payload, secret, { expiresIn: '1h' });
+};
+
+// Test user creation
+export const createTestUser = async (overrides: any = {}) => {
+  const user = createMockUser(overrides);
+  // In a real test, this would create the user in the test database
+  return user;
+};
+
+// Test data cleanup
+export const cleanupTestData = async () => {
+  // In a real test, this would clean up the test database
+  // For now, we'll just clear any in-memory mocks
+  vi.clearAllMocks();
+};
+
 // Mock Prisma client for testing
-import { vi } from 'vitest';
 
 export const createMockPrismaClient = () => {
   const mockUsers = new Map();

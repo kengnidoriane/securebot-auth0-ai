@@ -17,7 +17,7 @@ export class AuditService {
   private auditLogRepository: AuditLogRepository;
 
   constructor() {
-    this.auditLogRepository = RepositoryFactory.getAuditLogRepository();
+    this.auditLogRepository = RepositoryFactory.getInstance().getAuditLogRepository();
   }
 
   // Core audit logging methods

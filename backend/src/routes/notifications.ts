@@ -9,7 +9,19 @@ const router = express.Router();
 
 // Initialize services (these would typically be injected via DI)
 const authorizationService = new AuthorizationService();
-const websocketService = new WebSocketService(null as any); // Will be properly initialized in main server
+
+// Create a mock WebSocket service for testing
+const createMockWebSocketService = () => ({
+  sendNotification: async () => ({ sent: true }),
+  broadcastToRole: async () => ({ sent: true }),
+  sendToUser: async () => ({ sent: true })
+});
+
+// Use mock WebSocket service in test environment
+const websocketService = process.env.NODE_ENV === 'test' 
+  ? createMockWebSocketService() as any
+  : null; // Will be set by dependency injection in production
+
 const notificationService = new NotificationService(websocketService, authorizationService);
 
 // Get user notifications

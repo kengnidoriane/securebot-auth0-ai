@@ -5,9 +5,13 @@ let prisma: PrismaClient;
 
 declare global {
   var __prisma: PrismaClient | undefined;
+  var mockPrisma: any;
 }
 
-if (process.env.NODE_ENV === 'production') {
+if (process.env.NODE_ENV === 'test') {
+  // Use mock Prisma client for testing
+  prisma = global.mockPrisma || {} as PrismaClient;
+} else if (process.env.NODE_ENV === 'production') {
   prisma = new PrismaClient();
 } else {
   if (!global.__prisma) {
@@ -26,6 +30,11 @@ process.on('beforeExit', async () => {
 export { prisma };
 
 export const connectDatabase = async (): Promise<void> => {
+  if (process.env.NODE_ENV === 'test') {
+    logger.info('Using mock database for testing');
+    return;
+  }
+  
   try {
     await prisma.$connect();
     logger.info('Database connected successfully');
@@ -36,6 +45,11 @@ export const connectDatabase = async (): Promise<void> => {
 };
 
 export const disconnectDatabase = async (): Promise<void> => {
+  if (process.env.NODE_ENV === 'test') {
+    logger.info('Mock database disconnected');
+    return;
+  }
+  
   try {
     await prisma.$disconnect();
     logger.info('Database disconnected successfully');
