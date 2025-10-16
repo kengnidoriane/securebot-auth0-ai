@@ -16,6 +16,7 @@ pip-delete-this-directory.txt
 # Environment variables
 .env
 .env.local
+.env.example
 .env.development.local
 .env.test.local
 .env.production.local
@@ -150,3 +151,6 @@ backend/logs/
 # Prisma
 backend/prisma/migrations/
 !backend/prisma/migrations/.gitkeep
+backend/.gitkeep
+frontend/.gitkeep
+ai-service/,gitkeep
