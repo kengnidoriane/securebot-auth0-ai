@@ -6,8 +6,30 @@ This document outlines the comprehensive structure of the SecureBot project and 
 
 SecureBot is organized as a monorepo with three main services showcasing Auth0 for AI integration:
 - **Frontend**: React application with Auth0 authentication and role-based UI
-- **Backend**: Express.js API server with JWT validation and Token Vault integration
+- **Backend**: Express.js API server with JWT validation and Token Vault integration  
 - **AI Service**: FastAPI service with LangChain and authorization-aware RAG pipeline
+
+## Auth0 for AI Integration Points
+
+This project demonstrates all three Auth0 for AI capabilities:
+
+### 1. User Authentication (`frontend/` + `backend/src/middleware/auth.ts`)
+- Auth0 Universal Login integration
+- JWT token validation with custom claims
+- Role-based access control enforcement
+- Session management with secure token refresh
+
+### 2. Tool Control (`ai-service/src/services/token_vault_client.py`)
+- Auth0 Token Vault integration for external API access
+- Role-based token retrieval and management
+- Automatic token rotation and security
+- Comprehensive audit logging of tool usage
+
+### 3. Knowledge Limiting (`ai-service/src/services/rag_service.py`)
+- Authorization-aware RAG pipeline
+- Document classification and access control
+- User clearance-based content filtering
+- Fine-grained knowledge access permissions
 
 ## Complete Directory Structure
 

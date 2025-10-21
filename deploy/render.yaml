@@ -1,0 +1,107 @@
+services:
+  # Backend API Service
+  - type: web
+    name: securebot-backend
+    env: docker
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    plan: starter
+    region: oregon
+    branch: main
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: securebot-postgres
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          type: redis
+          name: securebot-redis
+          property: connectionString
+      - key: AUTH0_DOMAIN
+        sync: false
+      - key: AUTH0_CLIENT_ID
+        sync: false
+      - key: AUTH0_CLIENT_SECRET
+        sync: false
+      - key: AUTH0_AUDIENCE
+        sync: false
+      - key: TOKEN_VAULT_URL
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: PORT
+        value: 10000
+
+  # AI Service
+  - type: web
+    name: securebot-ai-service
+    env: docker
+    dockerfilePath: ./ai-service/Dockerfile
+    dockerContext: ./ai-service
+    plan: starter
+    region: oregon
+    branch: main
+    healthCheckPath: /health
+    envVars:
+      - key: ENVIRONMENT
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: securebot-postgres
+          property: connectionString
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: PINECONE_API_KEY
+        sync: false
+      - key: PINECONE_ENVIRONMENT
+        sync: false
+      - key: AUTH0_DOMAIN
+        sync: false
+      - key: AUTH0_AUDIENCE
+        sync: false
+      - key: TOKEN_VAULT_URL
+        sync: false
+
+  # Frontend
+  - type: web
+    name: securebot-frontend
+    env: docker
+    dockerfilePath: ./frontend/Dockerfile
+    dockerContext: ./frontend
+    plan: starter
+    region: oregon
+    branch: main
+    healthCheckPath: /health
+    buildCommand: npm run build
+    envVars:
+      - key: VITE_API_BASE_URL
+        fromService:
+          type: web
+          name: securebot-backend
+          envVarKey: RENDER_EXTERNAL_URL
+      - key: VITE_WEBSOCKET_URL
+        fromService:
+          type: web
+          name: securebot-backend
+          envVarKey: RENDER_EXTERNAL_URL
+      - key: VITE_AUTH0_DOMAIN
+        sync: false
+      - key: VITE_AUTH0_CLIENT_ID
+        sync: false
+      - key: VITE_AUTH0_AUDIENCE
+        sync: false
+
+databases:
+  - name: securebot-postgres
+    databaseName: securebot
+    user: securebot_user
+    plan: starter
+    region: oregon
+
+  - name: securebot-redis
+    plan: starter
+    region: oregon

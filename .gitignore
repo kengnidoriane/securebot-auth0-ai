@@ -20,6 +20,7 @@ pip-delete-this-directory.txt
 .env.development.local
 .env.test.local
 .env.production.local
+.env.production.local
 frontend/.env
 backend/.env
 ai-service/.env

@@ -228,25 +228,33 @@ See deployment guides in `docs/deployment/` for platform-specific instructions.
 
 ## 📚 Documentation
 
-### Setup and Configuration
+### 🚀 Quick Start
 - [Complete Setup Guide](docs/setup.md) - Step-by-step installation and configuration
 - [Auth0 Setup Guide](docs/auth0-setup.md) - Auth0 tenant and Token Vault configuration
 - [Environment Configuration](docs/setup.md#environment-variables) - All required environment variables
 
-### API and Integration
+### 🔧 API and Integration
 - [API Documentation](docs/api.md) - Complete API reference with authorization examples
 - [Security Architecture](docs/security.md) - Comprehensive security design and threat model
 - [WebSocket Events](docs/api.md#websocket-events) - Real-time communication documentation
+- [Postman Collection](docs/postman/SecureBot_API.json) - Ready-to-use API testing collection
 
-### Deployment and Operations
+### 🌐 Deployment and Operations
 - [Deployment Guide](docs/deployment.md) - Production deployment on Railway, Render, and Vercel
 - [Docker Configuration](docker-compose.yml) - Local development environment
 - [Production Configuration](docker-compose.prod.yml) - Production deployment setup
+- [Monitoring and Maintenance](docs/deployment.md#monitoring-and-maintenance) - Production operations guide
 
-### Demo and Testing
+### 🎬 Demo and Testing
 - [Demo Scenarios](demo/scenarios.md) - Detailed walkthrough scripts for all features
 - [Video Demo Script](docs/video-demo-script.md) - Complete demo presentation guide
 - [Auth0 Demo Setup](demo/auth0-setup.md) - Quick Auth0 configuration for demos
+- [Testing Guide](docs/setup.md#testing-setup) - Comprehensive testing instructions
+
+### 🏗️ Architecture and Design
+- [Project Structure](docs/project-structure.md) - Detailed codebase organization
+- [Auth0 for AI Integration](docs/auth0-integration.md) - Deep dive into Auth0 for AI implementation
+- [AI Agent Architecture](docs/ai-architecture.md) - AI service design and implementation
 
 ## 🤝 Contributing
 
